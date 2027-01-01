@@ -9,7 +9,7 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class LowStockWidget extends BaseWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
     protected int|string|array $columnSpan = 'full';
     protected static ?string $heading = 'Low Stock Alerts';
 
