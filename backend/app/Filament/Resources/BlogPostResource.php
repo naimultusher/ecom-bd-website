@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\BlogPostResource\Pages;
 use App\Models\BlogPost;
+use App\Services\SeoSitemapService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -17,6 +18,13 @@ class BlogPostResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-newspaper';
     protected static ?string $navigationGroup = 'Content & CMS';
     protected static ?int $navigationSort = 2;
+
+    public static function storefrontUrl(BlogPost $record): string
+    {
+        $siteUrl = rtrim((string) (app(SeoSitemapService::class)->getConfig()['site_url'] ?? env('FRONTEND_URL', 'http://localhost:3000')), '/');
+
+        return "{$siteUrl}/blog/{$record->slug}";
+    }
 
     public static function canViewAny(): bool
     {
@@ -62,7 +70,15 @@ class BlogPostResource extends Resource
             Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state) => $state === 'published' ? 'success' : 'warning'),
             Tables\Columns\TextColumn::make('view_count')->sortable(),
             Tables\Columns\TextColumn::make('published_at')->date('d M Y'),
-        ])->actions([Tables\Actions\EditAction::make()]);
+        ])->actions([
+            Tables\Actions\Action::make('view_post')
+                ->label('View Post')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('info')
+                ->url(fn (BlogPost $record): string => static::storefrontUrl($record))
+                ->openUrlInNewTab(),
+            Tables\Actions\EditAction::make(),
+        ]);
     }
 
     public static function getPages(): array

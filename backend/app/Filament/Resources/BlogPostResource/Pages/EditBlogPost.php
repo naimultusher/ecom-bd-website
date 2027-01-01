@@ -12,6 +12,14 @@ class EditBlogPost extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [Actions\DeleteAction::make()];
+        return [
+            Actions\Action::make('view_post')
+                ->label('View Post')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('info')
+                ->url(fn (): string => BlogPostResource::storefrontUrl($this->record))
+                ->openUrlInNewTab(),
+            Actions\DeleteAction::make(),
+        ];
     }
 }
