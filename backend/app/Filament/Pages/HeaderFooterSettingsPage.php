@@ -100,26 +100,20 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                     Forms\Components\Tabs\Tab::make('Header Layout & Colors')
                         ->icon('heroicon-o-window')
                         ->schema([
-                            Forms\Components\Select::make('header_variant')
-                                ->label('Select Header Variation (5 Layouts)')
-                                ->options([
-                                    'classic_dark' => '1. Classic Split — Logo left, pill search center, nav links + icons right',
-                                    'centered_logo' => '2. Centered Logo Boutique — Links left, centered logo, search strip below',
-                                    'minimal_clean' => '3. Minimal Single-Row — Sleek compact bar with inline links & icons',
-                                    'announcement_split' => '4. Announcement + Split Bar — Top promo ribbon + wide search header',
-                                    'mega_search' => '5. Marketplace Search-First — Extra-wide search + All Categories pill',
-                                ])
+                            Forms\Components\ViewField::make('header_variant')
+                                ->label('Select Header Variation (5 Live Previews)')
+                                ->view('filament.components.header-variant-picker')
                                 ->required()
                                 ->columnSpanFull(),
                             Forms\Components\TextInput::make('announcement_text')
                                 ->label('Top Announcement Strip Text (used in Layout #4)')
                                 ->maxLength(200)
                                 ->columnSpanFull(),
-                            Forms\Components\ColorPicker::make('header_bg')->label('Header Background')->required(),
-                            Forms\Components\ColorPicker::make('header_text')->label('Header Text & Icons')->required(),
-                            Forms\Components\ColorPicker::make('header_accent')->label('Header Accent / Button Color')->required(),
-                            Forms\Components\ColorPicker::make('subnav_bg')->label('Category Bar Background')->required(),
-                            Forms\Components\ColorPicker::make('subnav_text')->label('Category Bar Text')->required(),
+                            Forms\Components\ColorPicker::make('header_bg')->label('Header Background')->live()->required(),
+                            Forms\Components\ColorPicker::make('header_text')->label('Header Text & Icons')->live()->required(),
+                            Forms\Components\ColorPicker::make('header_accent')->label('Header Accent / Button Color')->live()->required(),
+                            Forms\Components\ColorPicker::make('subnav_bg')->label('Category Bar Background')->live()->required(),
+                            Forms\Components\ColorPicker::make('subnav_text')->label('Category Bar Text')->live()->required(),
                             Forms\Components\Toggle::make('show_category_bar')->label('Show Category Sub-Navbar')->default(true),
                         ])->columns(3),
 
@@ -144,21 +138,15 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                     Forms\Components\Tabs\Tab::make('Footer Layout & Colors')
                         ->icon('heroicon-o-rectangle-group')
                         ->schema([
-                            Forms\Components\Select::make('footer_variant')
-                                ->label('Select Footer Variation (5 Layouts)')
-                                ->options([
-                                    'rich_4col' => '1. Rich 4-Column Store — Brand, Link Columns, WhatsApp & Outlets',
-                                    'minimal_centered' => '2. Minimal Centered — Centered logo, horizontal link row & social bar',
-                                    'newsletter_split' => '3. Split Brand + Columns — Highlighted contact box left + grid right',
-                                    'dark_compact' => '4. Compact Modern Grid — Tight 3-column layout with crisp bottom strip',
-                                    'boxed_cards' => '5. Elevated Card Columns — Rounded cards for Brand, Links & Support',
-                                ])
+                            Forms\Components\ViewField::make('footer_variant')
+                                ->label('Select Footer Variation (5 Live Previews)')
+                                ->view('filament.components.footer-variant-picker')
                                 ->required()
                                 ->columnSpanFull(),
-                            Forms\Components\ColorPicker::make('footer_bg')->label('Footer Background')->required(),
-                            Forms\Components\ColorPicker::make('footer_text')->label('Footer Text Color')->required(),
-                            Forms\Components\ColorPicker::make('footer_heading')->label('Footer Headings Color')->required(),
-                            Forms\Components\ColorPicker::make('footer_accent')->label('Footer Link Hover / Accent')->required(),
+                            Forms\Components\ColorPicker::make('footer_bg')->label('Footer Background')->live()->required(),
+                            Forms\Components\ColorPicker::make('footer_text')->label('Footer Text Color')->live()->required(),
+                            Forms\Components\ColorPicker::make('footer_heading')->label('Footer Headings Color')->live()->required(),
+                            Forms\Components\ColorPicker::make('footer_accent')->label('Footer Link Hover / Accent')->live()->required(),
                             Forms\Components\TextInput::make('copyright_text')
                                 ->label('Copyright Text')
                                 ->helperText('Supports {year} and {store_name} placeholders.')
