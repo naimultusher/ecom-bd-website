@@ -46,6 +46,7 @@
                 <option value="guest">Guest Buyers Only</option>
                 <option value="both">Signed-Up + Ordered</option>
                 <option value="repeat">Repeat Buyers (2+ Orders)</option>
+                <option value="fake">Fake / High Risk Customers</option>
             </select>
         </div>
 
@@ -88,6 +89,7 @@
                     <th class="px-4 py-3">District</th>
                     <th class="px-4 py-3 text-center">Orders</th>
                     <th class="px-4 py-3 text-right">Total Spent</th>
+                    <th class="px-4 py-3 text-center">Fraud Risk</th>
                     <th class="px-4 py-3 text-center">Status</th>
                     <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -134,6 +136,17 @@
                             ৳{{ number_format($c['total_spent']) }}
                         </td>
                         <td class="px-4 py-3 text-center">
+                            @if($c['fraud_is_fake'] || $c['fraud_risk'] === 'high')
+                                <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">{{ $c['fraud_label'] }}</span>
+                            @elseif($c['fraud_risk'] === 'medium')
+                                <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">{{ $c['fraud_label'] }}</span>
+                            @elseif($c['fraud_risk'] === 'low')
+                                <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-[11px] font-bold text-green-700">{{ $c['fraud_label'] }}</span>
+                            @else
+                                <span class="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-500">Unchecked</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 text-center">
                             @if($c['is_blocked'])
                                 <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">Blocked</span>
                             @else
@@ -142,6 +155,13 @@
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
                             @if($c['phone'])
+                                <button
+                                    type="button"
+                                    wire:click="checkCustomerFraud('{{ $c['phone'] }}')"
+                                    class="inline-flex items-center rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                                >
+                                    Fraud
+                                </button>
                                 <button
                                     type="button"
                                     wire:click="openSingleSms('{{ $c['phone'] }}', '{{ addslashes($c['name']) }}')"

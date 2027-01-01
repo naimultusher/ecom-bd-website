@@ -7,10 +7,12 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Models\District;
+use App\Models\FraudCheck;
 use App\Models\IntegrationSetting;
 use App\Models\Order;
 use App\Models\Thana;
 use App\Services\Couriers\CourierManager;
+use App\Services\Fraud\FraudCheckerManager;
 use App\Support\PhoneNormalizer;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -126,6 +128,30 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('courier_tracking_code')
                     ->label('Courier')
                     ->formatStateUsing(fn (Order $record) => $record->courier_provider ? strtoupper($record->courier_provider) . ': ' . ($record->courier_tracking_code ?: 'Sent') : '—'),
+                Tables\Columns\TextColumn::make('fraud_status')
+                    ->label('Fraud Risk')
+                    ->getStateUsing(function (Order $record) {
+                        $fc = FraudCheck::where('phone', $record->customer_phone)->first();
+                        if (! $fc) {
+                            return 'Unchecked';
+                        }
+
+                        return $fc->badge_label;
+                    })
+                    ->badge()
+                    ->color(function (string $state) {
+                        if (str_contains($state, 'FAKE')) {
+                            return 'danger';
+                        }
+                        if (str_contains($state, 'Medium')) {
+                            return 'warning';
+                        }
+                        if (str_contains($state, 'Safe')) {
+                            return 'success';
+                        }
+
+                        return 'gray';
+                    }),
                 Tables\Columns\TextColumn::make('created_at')->dateTime('d M, h:i A')->sortable(),
             ])
             ->filters([
@@ -135,6 +161,18 @@ class OrderResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('check_fraud')
+                    ->label('Check Fraud')
+                    ->icon('heroicon-o-shield-exclamation')
+                    ->color('warning')
+                    ->action(function (Order $record, FraudCheckerManager $manager) {
+                        $fc = $manager->checkPhone($record->customer_phone);
+                        Notification::make()
+                            ->title($fc->badge_label)
+                            ->body("Via {$fc->provider}: {$fc->total_parcels} total, {$fc->success_parcels} delivered, {$fc->cancel_parcels} cancelled.")
+                            ->color($fc->is_fake ? 'danger' : 'success')
+                            ->send();
+                    }),
                 Tables\Actions\Action::make('send_courier')
                     ->label('Send Courier')
                     ->icon('heroicon-o-truck')
@@ -197,6 +235,22 @@ class OrderResource extends Resource
                             }
                         }
                         Notification::make()->title("Courier Transfer: {$ok} succeeded, {$fail} failed.")->info()->send();
+                    }),
+                Tables\Actions\BulkAction::make('bulk_check_fraud')
+                    ->label('Check Fraud Risk (Selected)')
+                    ->icon('heroicon-o-shield-exclamation')
+                    ->color('warning')
+                    ->action(function (Collection $records, FraudCheckerManager $manager) {
+                        $fake = 0;
+                        foreach ($records as $order) {
+                            if ($manager->checkPhone($order->customer_phone)->is_fake) {
+                                $fake++;
+                            }
+                        }
+                        Notification::make()
+                            ->title("Checked {$records->count()} orders: {$fake} flagged as FAKE / High Risk.")
+                            ->color($fake > 0 ? 'danger' : 'success')
+                            ->send();
                     }),
                 Tables\Actions\BulkAction::make('bulk_labels')
                     ->label('Print Bulk Shipping Labels')

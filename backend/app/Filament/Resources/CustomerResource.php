@@ -4,7 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CustomerResource\Pages;
 use App\Models\BlockedContact;
+use App\Models\FraudCheck;
 use App\Models\User;
+use App\Services\Fraud\FraudCheckerManager;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -68,6 +70,18 @@ class CustomerResource extends Resource
                 Tables\Columns\TextColumn::make('phone')->searchable()->copyable()->placeholder('—'),
                 Tables\Columns\TextColumn::make('email')->searchable()->copyable(),
                 Tables\Columns\TextColumn::make('orders_count')->counts('orders')->label('Orders')->badge(),
+                Tables\Columns\TextColumn::make('fraud_status')
+                    ->label('Fraud Risk')
+                    ->getStateUsing(function (User $record) {
+                        if (! $record->phone) {
+                            return 'No Phone';
+                        }
+                        $fc = FraudCheck::where('phone', $record->phone)->first();
+
+                        return $fc ? $fc->badge_label : 'Unchecked';
+                    })
+                    ->badge()
+                    ->color(fn (string $state) => str_contains($state, 'FAKE') ? 'danger' : (str_contains($state, 'Medium') ? 'warning' : (str_contains($state, 'Safe') ? 'success' : 'gray'))),
                 Tables\Columns\IconColumn::make('is_blocked')->boolean()->trueIcon('heroicon-o-no-symbol')->falseIcon('heroicon-o-check-circle')->trueColor('danger')->falseColor('success')->label('Blocked'),
                 Tables\Columns\TextColumn::make('last_ip')->label('Last IP')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')->label('Signed Up')->dateTime('d M Y, h:i A')->sortable(),
@@ -77,6 +91,19 @@ class CustomerResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('check_fraud')
+                    ->label('Check Fraud')
+                    ->icon('heroicon-o-shield-exclamation')
+                    ->color('warning')
+                    ->visible(fn (User $record) => ! empty($record->phone))
+                    ->action(function (User $record, FraudCheckerManager $manager) {
+                        $fc = $manager->checkPhone($record->phone);
+                        Notification::make()
+                            ->title($fc->badge_label)
+                            ->body("Via {$fc->provider}: {$fc->total_parcels} total, {$fc->success_parcels} delivered, {$fc->cancel_parcels} cancelled.")
+                            ->color($fc->is_fake ? 'danger' : 'success')
+                            ->send();
+                    }),
                 Tables\Actions\Action::make('toggle_block')
                     ->label(fn (User $record) => $record->is_blocked ? 'Unblock' : 'Block')
                     ->icon(fn (User $record) => $record->is_blocked ? 'heroicon-o-check-circle' : 'heroicon-o-no-symbol')

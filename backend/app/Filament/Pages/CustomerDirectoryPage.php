@@ -4,10 +4,12 @@ namespace App\Filament\Pages;
 
 use App\Jobs\SendBulkSmsCampaignJob;
 use App\Models\BlockedContact;
+use App\Models\FraudCheck;
 use App\Models\Order;
 use App\Models\SmsCampaign;
 use App\Models\SmsTemplate;
 use App\Models\User;
+use App\Services\Fraud\FraudCheckerManager;
 use App\Services\Sms\SmsManager;
 use App\Support\PhoneNormalizer;
 use Filament\Forms;
@@ -109,12 +111,17 @@ class CustomerDirectoryPage extends Page
             }
         }
 
-        // 3. Apply blocklist flags
+        // 3. Apply blocklist & fraud check flags
         $blockedPhones = BlockedContact::where('type', 'phone')->where('is_active', true)->pluck('value')->all();
+        $fraudChecks = FraudCheck::all()->keyBy('phone');
         foreach ($map as &$row) {
             if ($row['phone'] !== '' && in_array($row['phone'], $blockedPhones, true)) {
                 $row['is_blocked'] = true;
             }
+            $fc = $row['phone'] !== '' ? $fraudChecks->get($row['phone']) : null;
+            $row['fraud_label'] = $fc ? $fc->badge_label : 'Unchecked';
+            $row['fraud_is_fake'] = (bool) ($fc?->is_fake ?? false);
+            $row['fraud_risk'] = $fc?->risk_level ?? 'unknown';
             $row['source'] = ($row['is_registered'] && $row['orders_count'] > 0)
                 ? 'both'
                 : ($row['is_registered'] ? 'registered' : 'guest');
@@ -134,6 +141,8 @@ class CustomerDirectoryPage extends Page
             $collection = $collection->where('source', 'both')->values();
         } elseif ($this->sourceFilter === 'repeat') {
             $collection = $collection->filter(fn ($c) => $c['orders_count'] >= 2)->values();
+        } elseif ($this->sourceFilter === 'fake') {
+            $collection = $collection->filter(fn ($c) => $c['fraud_is_fake'] || $c['fraud_risk'] === 'high')->values();
         }
 
         // Search filter
@@ -258,6 +267,16 @@ class CustomerDirectoryPage extends Page
             ->title("Bulk SMS queued for {$phones->count()} customers!")
             ->body('View delivery status under Marketing & Comms → SMS Logs.')
             ->success()
+            ->send();
+    }
+
+    public function checkCustomerFraud(string $phone, FraudCheckerManager $manager): void
+    {
+        $fc = $manager->checkPhone($phone);
+        Notification::make()
+            ->title($fc->badge_label)
+            ->body("Checked via {$fc->provider}: {$fc->total_parcels} total, {$fc->success_parcels} delivered, {$fc->cancel_parcels} cancelled.")
+            ->color($fc->is_fake ? 'danger' : 'success')
             ->send();
     }
 
