@@ -160,6 +160,18 @@ export interface StoreConfig {
       links: { label: string; url: string }[];
     }[];
     footer_bottom_links?: { label: string; url: string }[];
+    socials?: {
+      facebook?: string | null;
+      instagram?: string | null;
+      youtube?: string | null;
+      tiktok?: string | null;
+      whatsapp?: string | null;
+      messenger?: string | null;
+      x?: string | null;
+      linkedin?: string | null;
+      telegram?: string | null;
+      pinterest?: string | null;
+    };
   };
   nav_categories: Category[];
   footer_links: {

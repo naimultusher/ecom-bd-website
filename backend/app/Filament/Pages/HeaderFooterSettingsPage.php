@@ -83,6 +83,18 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                 ['label' => 'Contact Us', 'url' => '/contact-us'],
                 ['label' => 'Track Order', 'url' => '/order-tracking'],
             ],
+            'socials' => [
+                'facebook' => 'https://facebook.com/techhaatbd',
+                'instagram' => 'https://instagram.com/techhaatbd',
+                'youtube' => 'https://youtube.com/@techhaatbd',
+                'tiktok' => 'https://tiktok.com/@techhaatbd',
+                'whatsapp' => 'https://wa.me/8801700000100',
+                'messenger' => '',
+                'x' => '',
+                'linkedin' => '',
+                'telegram' => '',
+                'pinterest' => '',
+            ],
         ];
     }
 
@@ -208,6 +220,26 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                                 ])
                                 ->columns(2)
                                 ->addActionLabel('Add Bottom Link'),
+                        ]),
+
+                    Forms\Components\Tabs\Tab::make('Social Media Links')
+                        ->icon('heroicon-o-share')
+                        ->schema([
+                            Forms\Components\Placeholder::make('socials_hint')
+                                ->hiddenLabel()
+                                ->content('Enter the full URL (e.g. https://facebook.com/yourpage) OR type # to show a placeholder icon. Leave a field EMPTY to hide that icon from your website.'),
+                            Forms\Components\Grid::make(2)->schema([
+                                Forms\Components\TextInput::make('socials.facebook')->label('Facebook URL (or #)')->placeholder('https://facebook.com/...'),
+                                Forms\Components\TextInput::make('socials.instagram')->label('Instagram URL (or #)')->placeholder('https://instagram.com/...'),
+                                Forms\Components\TextInput::make('socials.youtube')->label('YouTube URL (or #)')->placeholder('https://youtube.com/@...'),
+                                Forms\Components\TextInput::make('socials.tiktok')->label('TikTok URL (or #)')->placeholder('https://tiktok.com/@...'),
+                                Forms\Components\TextInput::make('socials.whatsapp')->label('WhatsApp URL (or #)')->placeholder('https://wa.me/8801XXXXXXXXX'),
+                                Forms\Components\TextInput::make('socials.messenger')->label('Messenger URL (or #)')->placeholder('https://m.me/...'),
+                                Forms\Components\TextInput::make('socials.x')->label('X (Twitter) URL (or #)')->placeholder('https://x.com/...'),
+                                Forms\Components\TextInput::make('socials.linkedin')->label('LinkedIn URL (or #)')->placeholder('https://linkedin.com/company/...'),
+                                Forms\Components\TextInput::make('socials.telegram')->label('Telegram URL (or #)')->placeholder('https://t.me/...'),
+                                Forms\Components\TextInput::make('socials.pinterest')->label('Pinterest URL (or #)')->placeholder('https://pinterest.com/...'),
+                            ]),
                         ]),
                 ])->columnSpanFull(),
             ])

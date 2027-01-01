@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { SocialIcons } from "@/components/ui/SocialIcons";
 import type { StoreConfig } from "@/types";
 
 export function StoreFooter({ config }: { config: StoreConfig }) {
@@ -106,21 +107,7 @@ export function StoreFooter({ config }: { config: StoreConfig }) {
         <p><strong style={{ color: footerHeading }}>Multiplan Center:</strong> Level 3, Shop 314</p>
       </div>
       <div className="flex items-center gap-2 text-xs">
-        {[
-          { label: "FB", href: store.facebook_url },
-          { label: "YT", href: store.youtube_url },
-          { label: "IG", href: store.instagram_url },
-          { label: "TT", href: store.tiktok_url },
-        ].map((soc) => (
-          <a
-            key={soc.label}
-            href={soc.href || "#"}
-            className="px-2.5 py-1 rounded bg-white/10 hover:opacity-80 transition font-bold"
-            style={{ color: footerHeading }}
-          >
-            {soc.label}
-          </a>
-        ))}
+        <SocialIcons socials={hf?.socials} />
       </div>
     </div>
   );
@@ -179,13 +166,14 @@ export function StoreFooter({ config }: { config: StoreConfig }) {
                 <Phone className="w-3.5 h-3.5" style={{ color: footerAccent }} /> {store.helpline}
               </a>
             </div>
+            <SocialIcons socials={hf?.socials} className="justify-center" />
           </div>
         ) : variant === "newsletter_split" ? (
           /* Variation #3: Split Brand Card + Multi-Column Grid */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
             <div className="lg:col-span-4 rounded-2xl bg-white/5 border border-white/10 p-6">
               {BrandBlock}
-              <div className="mt-5">
+              <div className="mt-5 space-y-3">
                 <a
                   href={`https://wa.me/${waNumber}`}
                   target="_blank"
@@ -194,6 +182,7 @@ export function StoreFooter({ config }: { config: StoreConfig }) {
                 >
                   <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
                 </a>
+                <SocialIcons socials={hf?.socials} />
               </div>
             </div>
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
