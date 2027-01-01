@@ -49,7 +49,7 @@ const fallbackConfig: StoreConfig = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const config =
-    (await serverFetch<StoreConfig>("/store-config", 15)) ?? fallbackConfig;
+    (await serverFetch<StoreConfig>("/store-config", 0)) ?? fallbackConfig;
   const siteName = config.theme?.site_name || config.store?.store_name || "TechHaat BD";
   const favicon = config.theme?.favicon;
 
@@ -74,7 +74,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const config =
-    (await serverFetch<StoreConfig>("/store-config", 15)) ?? fallbackConfig;
+    (await serverFetch<StoreConfig>("/store-config", 0)) ?? fallbackConfig;
   const t = config.theme;
 
   const cssVars = {

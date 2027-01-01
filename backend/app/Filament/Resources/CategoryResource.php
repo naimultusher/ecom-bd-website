@@ -125,7 +125,7 @@ class CategoryResource extends Resource
                 Tables\Columns\TextColumn::make('parent.name')->label('Parent')->placeholder('—'),
                 Tables\Columns\TextColumn::make('products_count')->counts('products')->label('Products')->badge(),
                 Tables\Columns\ToggleColumn::make('is_featured')->label('Featured'),
-                Tables\Columns\ToggleColumn::make('show_in_nav')->label('In Menu'),
+                Tables\Columns\ToggleColumn::make('show_in_nav')->label('Header Bar'),
                 Tables\Columns\ToggleColumn::make('is_active')->label('Active'),
                 Tables\Columns\TextColumn::make('sort_order')->sortable(),
             ])

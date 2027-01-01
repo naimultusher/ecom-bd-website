@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\PageFooterGroup;
+use App\Models\Category;
 use App\Models\IntegrationSetting;
 use App\Models\Page as CmsPage;
 use App\Services\IntegrationConfigService;
@@ -89,6 +90,11 @@ class HeaderFooterSettingsPage extends Page implements HasForms
     {
         $row = IntegrationSetting::where('key', 'header_footer')->first();
         $saved = array_merge(self::defaultPayload(), $row?->public_config ?? []);
+        $saved['header_category_ids'] = Category::where('show_in_nav', true)
+            ->orderBy('sort_order')
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
         $this->form->fill($saved);
     }
 
@@ -120,8 +126,18 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                     Forms\Components\Tabs\Tab::make('Header Navigation Links')
                         ->icon('heroicon-o-link')
                         ->schema([
+                            Forms\Components\Section::make('Categories Bar (Directly Under Header)')
+                                ->description('Check which categories should appear in the white horizontal bar right beneath your header. To change their left-to-right order, drag rows in Catalog & Inventory → Categories.')
+                                ->schema([
+                                    Forms\Components\CheckboxList::make('header_category_ids')
+                                        ->label('Categories Shown Under Header')
+                                        ->options(fn () => Category::where('is_active', true)->orderBy('sort_order')->pluck('name', 'id')->all())
+                                        ->bulkToggleable()
+                                        ->columns(4)
+                                        ->searchable(),
+                                ]),
                             Forms\Components\Repeater::make('nav_links')
-                                ->label('Navigation Bar Links (Add / Remove / Reorder)')
+                                ->label('Top Bar Custom Links (Add / Remove / Reorder)')
                                 ->reorderable()
                                 ->cloneable()
                                 ->schema([
@@ -201,6 +217,19 @@ class HeaderFooterSettingsPage extends Page implements HasForms
     public function save(): void
     {
         $state = $this->form->getState();
+
+        // Sync categories shown in the bar directly under the header
+        $selectedCatIds = collect($state['header_category_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->values()
+            ->all();
+        unset($state['header_category_ids']);
+
+        Category::query()->update(['show_in_nav' => false]);
+        if (! empty($selectedCatIds)) {
+            Category::whereIn('id', $selectedCatIds)->update(['show_in_nav' => true]);
+        }
 
         IntegrationSetting::updateOrCreate(
             ['key' => 'header_footer'],

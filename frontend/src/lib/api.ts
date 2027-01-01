@@ -17,7 +17,7 @@ export async function serverFetch<T>(
 ): Promise<T | null> {
   try {
     const res = await fetch(`${API_URL}${path}`, {
-      next: { revalidate },
+      ...(revalidate === 0 ? { cache: "no-store" } : { next: { revalidate } }),
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
