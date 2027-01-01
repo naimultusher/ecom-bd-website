@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --brand-black: #0B0B0B;
+  --brand-charcoal: #111111;
+  --brand-orange: #F97316;
+  --brand-orange-hover: #EA580C;
+  --brand-purple: #7C3AED;
+  --brand-canvas: #FFFFFF;
+  --brand-soft-bg: #F8F9FA;
+  --brand-border: #E5E7EB;
+  --badge-green-bg: #DCFCE7;
+  --badge-green-text: #16A34A;
+}
+
+@theme inline {
+  --color-brand-black: #0B0B0B;
+  --color-brand-charcoal: #111111;
+  --color-brand-orange: #F97316;
+  --color-brand-orange-hover: #EA580C;
+  --color-brand-purple: #7C3AED;
+  --color-brand-canvas: #F8F9FA;
+  --font-sans: var(--font-plus-jakarta), var(--font-hind-siliguri), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--brand-canvas);
+  color: #111827;
+  font-family: var(--font-plus-jakarta), var(--font-hind-siliguri), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Signature Orange-to-Purple Gradient */
+.text-brand-gradient {
+  background: linear-gradient(90deg, #F97316, #7C3AED);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-brand-gradient {
+  background: linear-gradient(90deg, #F97316, #7C3AED);
+}
+
+/* Clean horizontal scrollbars for carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Rich HTML prose for product description, blog, and CMS content */
+.prose-store h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111111;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.prose-store h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111111;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.prose-store p {
+  line-height: 1.75;
+  color: #374151;
+  margin-bottom: 0.875rem;
+}
+.prose-store ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: #374151;
+}
+.prose-store li {
+  margin-bottom: 0.4rem;
+}
