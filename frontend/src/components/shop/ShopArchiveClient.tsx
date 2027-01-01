@@ -225,6 +225,21 @@ export function ShopArchiveClient({ category, products, filters, query }: Props)
         <aside className="hidden lg:block lg:col-span-3">{FilterPanel}</aside>
 
         <div className="lg:col-span-9">
+          {/* Sub-Category Quick Pills */}
+          {category?.children && category.children.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {category.children.map((sub) => (
+                <Link
+                  key={sub.id}
+                  href={`/shop/${sub.slug}`}
+                  className="bg-white border border-gray-200 hover:border-[#F97316] hover:text-[#F97316] text-xs font-bold px-3.5 py-1.5 rounded-full transition"
+                >
+                  {sub.name}
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/* Top Bar */}
           <div className="bg-[#F8F9FA] border border-gray-200 rounded-xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">

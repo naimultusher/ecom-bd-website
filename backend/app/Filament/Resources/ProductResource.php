@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductResource\Pages;
+use App\Models\Category;
 use App\Models\Product;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -37,8 +38,17 @@ class ProductResource extends Resource
                     Forms\Components\TextInput::make('slug')->required()->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('sku')->required()->unique(ignoreRecord: true),
                     Forms\Components\Select::make('category_id')
-                        ->label('Primary Category')
-                        ->relationship('category', 'name')
+                        ->label('Primary Category / Sub-Category')
+                        ->options(function () {
+                            $cats = Category::with('parent')->orderBy('sort_order')->get();
+                            $out = [];
+                            foreach ($cats as $c) {
+                                $out[$c->id] = $c->parent ? "{$c->parent->name} › {$c->name}" : $c->name;
+                            }
+                            asort($out);
+
+                            return $out;
+                        })
                         ->searchable()
                         ->preload()
                         ->required()
@@ -48,10 +58,16 @@ class ProductResource extends Resource
                                 ->live(onBlur: true)
                                 ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('slug', Str::slug((string) $state))),
                             Forms\Components\TextInput::make('slug')->required()->unique('categories', 'slug'),
+                            Forms\Components\Select::make('parent_id')
+                                ->label('Parent Category (leave empty for top-level)')
+                                ->options(fn () => Category::whereNull('parent_id')->orderBy('name')->pluck('name', 'id'))
+                                ->searchable()
+                                ->placeholder('None — Create as Parent Category'),
                             Forms\Components\Toggle::make('is_active')->default(true),
                             Forms\Components\Toggle::make('is_featured')->default(false),
                             Forms\Components\Toggle::make('show_in_nav')->default(false),
-                        ]),
+                        ])
+                        ->createOptionUsing(fn (array $data) => Category::create($data)->id),
                     Forms\Components\Select::make('brand_id')
                         ->label('Brand')
                         ->relationship('brand', 'name')
@@ -66,11 +82,13 @@ class ProductResource extends Resource
                             Forms\Components\Toggle::make('is_active')->default(true),
                         ]),
                     Forms\Components\Select::make('categories')
-                        ->label('Additional Categories')
+                        ->label('Sub-Categories & Additional Categories')
                         ->relationship('categories', 'name')
+                        ->getOptionLabelFromRecordUsing(fn (Category $record) => $record->parent ? "{$record->parent->name} › {$record->name}" : $record->name)
                         ->multiple()
                         ->preload()
-                        ->searchable(),
+                        ->searchable()
+                        ->helperText('Assign this product to sub-categories (e.g., Smartphones › iPhone) or multiple categories.'),
                     Forms\Components\Textarea::make('short_description')->rows(2)->columnSpanFull(),
                     Forms\Components\RichEditor::make('description')->columnSpanFull(),
                     Forms\Components\Textarea::make('search_keywords')

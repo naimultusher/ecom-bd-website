@@ -17,6 +17,8 @@ class StoreConfigController extends Controller
 
         $navCategories = Category::where('is_active', true)
             ->where('show_in_nav', true)
+            ->whereNull('parent_id')
+            ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->select(['id', 'parent_id', 'name', 'slug', 'icon'])])
             ->orderBy('sort_order')
             ->get(['id', 'name', 'slug', 'icon']);
 

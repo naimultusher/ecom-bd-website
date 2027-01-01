@@ -8,6 +8,7 @@ export interface Category {
   description?: string | null;
   seo_content?: string | null;
   faq_items?: { question: string; answer: string }[];
+  children?: { id: number; name: string; slug: string; icon?: string | null }[];
 }
 
 export interface Brand {

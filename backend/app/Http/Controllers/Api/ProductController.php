@@ -114,6 +114,7 @@ class ProductController extends Controller
                 'description' => $activeCategory->description,
                 'seo_content' => $activeCategory->seo_content,
                 'faq_items' => $activeCategory->faq_items ?? [],
+                'children' => $activeCategory->children()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug']),
                 'seo_meta' => $activeCategory->seoMeta,
                 'json_ld' => $seoSchema->forCategory($activeCategory),
             ] : null,
