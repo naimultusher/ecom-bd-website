@@ -61,6 +61,12 @@ class IntegrationConfigService
                 'favicon' => MediaUrl::resolve($themeRaw['favicon'] ?? null),
             ];
 
+            $hfRow = IntegrationSetting::where('key', 'header_footer')->first();
+            $headerFooter = array_merge(
+                \App\Filament\Pages\HeaderFooterSettingsPage::defaultPayload(),
+                $hfRow?->public_config ?? []
+            );
+
             $paymentMethods = IntegrationSetting::where('group', 'payment')
                 ->where('is_enabled', true)
                 ->orderBy('sort_order')
@@ -103,6 +109,7 @@ class IntegrationConfigService
                     'helpline' => '09678-001122',
                 ],
                 'theme' => $theme,
+                'header_footer' => $headerFooter,
                 'delivery_defaults' => $store?->settings ?? [
                     'default_inside_dhaka_charge' => 70,
                     'default_sub_dhaka_charge' => 100,

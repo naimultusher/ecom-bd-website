@@ -122,6 +122,44 @@ export interface StoreConfig {
     badge_success_bg?: string;
     badge_success_text?: string;
   };
+  header_footer?: {
+    header_variant?:
+      | "classic_dark"
+      | "centered_logo"
+      | "minimal_clean"
+      | "announcement_split"
+      | "mega_search";
+    header_bg?: string;
+    header_text?: string;
+    header_accent?: string;
+    subnav_bg?: string;
+    subnav_text?: string;
+    show_category_bar?: boolean;
+    announcement_text?: string;
+    nav_links?: {
+      label: string;
+      url: string;
+      is_highlight?: boolean;
+      open_in_new_tab?: boolean;
+    }[];
+    footer_variant?:
+      | "rich_4col"
+      | "minimal_centered"
+      | "newsletter_split"
+      | "dark_compact"
+      | "boxed_cards";
+    footer_bg?: string;
+    footer_text?: string;
+    footer_heading?: string;
+    footer_accent?: string;
+    copyright_text?: string;
+    footer_subtext?: string;
+    footer_columns?: {
+      title: string;
+      links: { label: string; url: string }[];
+    }[];
+    footer_bottom_links?: { label: string; url: string }[];
+  };
   nav_categories: Category[];
   footer_links: {
     about_us: { id: number; title: string; slug: string; template: string }[];

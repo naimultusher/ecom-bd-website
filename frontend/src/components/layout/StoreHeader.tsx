@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   GitCompareArrows,
   Heart,
+  LayoutGrid,
+  Menu,
+  Phone,
   Search,
   ShoppingCart,
-  User,
   Sparkles,
-  Phone,
-  Menu,
+  User,
   X,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -42,6 +43,26 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
   const wishlistCount = useStore((s) => s.wishlist.length);
   const compareCount = useStore((s) => s.compare.length);
   const setCartOpen = useStore((s) => s.setCartOpen);
+
+  const hf = config.header_footer;
+  const variant = hf?.header_variant || "classic_dark";
+  const headerBg = hf?.header_bg || config.theme?.header_bg || "#0B0B0B";
+  const headerText = hf?.header_text || "#FFFFFF";
+  const headerAccent = hf?.header_accent || config.theme?.primary_color || "#F97316";
+  const subnavBg = hf?.subnav_bg || "#FFFFFF";
+  const subnavText = hf?.subnav_text || "#1F2937";
+  const showCategoryBar =
+    hf?.show_category_bar !== false && variant !== "minimal_clean";
+
+  const navLinks =
+    hf?.nav_links && hf.nav_links.length > 0
+      ? hf.nav_links
+      : [
+          { label: "Blog", url: "/blog", is_highlight: false, open_in_new_tab: false },
+          { label: "Pre-Order", url: "/shop?pre_order=1", is_highlight: false, open_in_new_tab: false },
+          { label: "Offers", url: "/shop", is_highlight: false, open_in_new_tab: false },
+          { label: "Track Order", url: "/order-tracking", is_highlight: true, open_in_new_tab: false },
+        ];
 
   useEffect(() => {
     setMounted(true);
@@ -81,155 +102,262 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
     router.push(`/shop?q=${encodeURIComponent(query.trim())}`);
   };
 
+  const Logo = (
+    <Link href="/" className="shrink-0 flex items-center gap-2">
+      {config.theme?.logo_light ? (
+        <img
+          src={config.theme.logo_light}
+          alt={config.theme.site_name || config.store.store_name || "Store"}
+          className="h-8 md:h-10 w-auto max-w-[180px] object-contain"
+        />
+      ) : (
+        <span
+          className="text-xl md:text-2xl font-extrabold tracking-tight"
+          style={{ color: headerText }}
+        >
+          {config.theme?.site_name || config.store.store_name || "TechHaat BD"}
+        </span>
+      )}
+    </Link>
+  );
+
+  const SearchBar = (wide = false) => (
+    <div
+      ref={searchRef}
+      className={`relative flex-1 ${wide ? "max-w-3xl" : "max-w-2xl"} hidden sm:block`}
+    >
+      <form onSubmit={handleSubmit} className="relative flex items-center">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => suggestions.length > 0 && setShowSuggest(true)}
+          placeholder="Search phones, laptops, earbuds (Bangla/Banglish)..."
+          className="w-full h-10 md:h-11 rounded-full bg-white text-gray-900 placeholder:text-gray-400 pl-5 pr-14 text-sm border border-gray-200 focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          style={{ backgroundColor: headerAccent }}
+          className="absolute right-1 w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center text-white transition hover:opacity-90"
+        >
+          <Search className="w-4 h-4" />
+        </button>
+      </form>
+
+      {showSuggest && suggestions.length > 0 && (
+        <div className="absolute left-0 right-0 mt-2 bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-50">
+          {suggestions.map((item) => (
+            <Link
+              key={item.id}
+              href={`/product/${item.slug}`}
+              onClick={() => setShowSuggest(false)}
+              className="flex items-center gap-3 px-4 py-2.5 hover:bg-orange-50 transition border-b border-gray-100 last:border-0"
+            >
+              <img
+                src={item.thumbnail || "https://placehold.co/80x80?text=Item"}
+                alt={item.name}
+                className="w-10 h-10 rounded-lg object-cover bg-gray-100"
+              />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold truncate">{item.name}</p>
+                <p className="text-xs text-gray-500">{item.category}</p>
+              </div>
+              <span className="text-sm font-bold" style={{ color: headerAccent }}>
+                {formatBDT(item.effective_price)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const NavLinksGroup = (
+    <div className="hidden lg:flex items-center gap-4 text-sm font-medium shrink-0">
+      {navLinks.map((lnk, idx) =>
+        lnk.is_highlight ? (
+          <Link
+            key={`${lnk.label}-${idx}`}
+            href={lnk.url}
+            target={lnk.open_in_new_tab ? "_blank" : undefined}
+            className="bg-brand-gradient px-3.5 py-1.5 rounded-full text-xs font-bold text-white flex items-center gap-1 hover:opacity-90 transition shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {lnk.label}
+          </Link>
+        ) : (
+          <Link
+            key={`${lnk.label}-${idx}`}
+            href={lnk.url}
+            target={lnk.open_in_new_tab ? "_blank" : undefined}
+            style={{ color: headerText }}
+            className="hover:opacity-75 transition shrink-0"
+          >
+            {lnk.label}
+          </Link>
+        )
+      )}
+    </div>
+  );
+
+  const ActionIcons = (
+    <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0" style={{ color: headerText }}>
+      <Link
+        href="/compare"
+        className="relative p-2 rounded-full hover:bg-white/10 transition hidden sm:flex"
+        aria-label="Compare"
+      >
+        <GitCompareArrows className="w-5 h-5" />
+        {mounted && compareCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 bg-[#7C3AED] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+            {compareCount}
+          </span>
+        )}
+      </Link>
+      <Link
+        href="/wishlist"
+        className="relative p-2 rounded-full hover:bg-white/10 transition hidden sm:flex"
+        aria-label="Wishlist"
+      >
+        <Heart className="w-5 h-5" />
+        {mounted && wishlistCount > 0 && (
+          <span
+            style={{ backgroundColor: headerAccent }}
+            className="absolute -top-0.5 -right-0.5 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center"
+          >
+            {wishlistCount}
+          </span>
+        )}
+      </Link>
+      <button
+        type="button"
+        onClick={() => setCartOpen(true)}
+        className="relative p-2 rounded-full hover:bg-white/10 transition"
+        aria-label="Open Cart"
+      >
+        <ShoppingCart className="w-5 h-5" />
+        {mounted && cartCount > 0 && (
+          <span
+            style={{ backgroundColor: headerAccent }}
+            className="absolute -top-0.5 -right-0.5 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center"
+          >
+            {cartCount}
+          </span>
+        )}
+      </button>
+      <Link
+        href="/account"
+        className="p-2 rounded-full hover:bg-white/10 transition"
+        aria-label="Account"
+      >
+        <User className="w-5 h-5" />
+      </Link>
+    </div>
+  );
+
   return (
     <header className="sticky top-0 z-40">
-      {/* Top Black Navbar */}
-      <div className="bg-[#0B0B0B] text-white border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 md:gap-6">
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenu(!mobileMenu)}
-            className="md:hidden p-1.5 rounded-lg hover:bg-white/10"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+      {/* Variation #4: Top Announcement Strip */}
+      {variant === "announcement_split" && hf?.announcement_text && (
+        <div className="bg-brand-gradient text-white text-center text-[11px] md:text-xs font-bold py-1.5 px-4">
+          {hf.announcement_text}
+        </div>
+      )}
 
-          {/* Brand Logo */}
-          <Link href="/" className="shrink-0 flex items-center gap-2">
-            {config.theme?.logo_light ? (
-              <img
-                src={config.theme.logo_light}
-                alt={config.theme.site_name || config.store.store_name || "Store"}
-                className="h-8 md:h-10 w-auto max-w-[180px] object-contain"
-              />
-            ) : (
-              <span className="text-xl md:text-2xl font-extrabold tracking-tight">
-                <span className="text-white">
-                  {config.theme?.site_name || config.store.store_name || "TechHaat BD"}
-                </span>
-              </span>
-            )}
-          </Link>
-
-          {/* Center Pill Search Bar */}
-          <div ref={searchRef} className="relative flex-1 max-w-2xl hidden sm:block">
-            <form onSubmit={handleSubmit} className="relative flex items-center">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => suggestions.length > 0 && setShowSuggest(true)}
-                placeholder="Search phones, laptops, earbuds (Bangla/Banglish)..."
-                className="w-full h-10 md:h-11 rounded-full bg-white text-gray-900 placeholder:text-gray-400 pl-5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-[#F97316]"
-              />
-              <button
-                type="submit"
-                aria-label="Search"
-                className="absolute right-1 w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#F97316] hover:bg-[#EA580C] flex items-center justify-center text-white transition"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            </form>
-
-            {showSuggest && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 mt-2 bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-50">
-                {suggestions.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/product/${item.slug}`}
-                    onClick={() => setShowSuggest(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-orange-50 transition border-b border-gray-100 last:border-0"
-                  >
-                    <img
-                      src={item.thumbnail || "https://placehold.co/80x80?text=Item"}
-                      alt={item.name}
-                      className="w-10 h-10 rounded-lg object-cover bg-gray-100"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate">{item.name}</p>
-                      <p className="text-xs text-gray-500">{item.category}</p>
-                    </div>
-                    <span className="text-sm font-bold text-[#F97316]">
-                      {formatBDT(item.effective_price)}
-                    </span>
-                  </Link>
-                ))}
+      {/* Main Header Bar */}
+      <div
+        className="border-b border-white/10"
+        style={{ backgroundColor: headerBg, color: headerText }}
+      >
+        {/* Variation #2: Centered Logo Boutique */}
+        {variant === "centered_logo" ? (
+          <div className="max-w-7xl mx-auto px-4 py-3 space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenu(!mobileMenu)}
+                  className="lg:hidden p-1.5 rounded-lg hover:bg-white/10"
+                  aria-label="Toggle Menu"
+                >
+                  {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
+                {NavLinksGroup}
               </div>
-            )}
+              <div className="shrink-0">{Logo}</div>
+              <div className="flex-1 flex justify-end">{ActionIcons}</div>
+            </div>
+            <div className="flex justify-center">{SearchBar(true)}</div>
           </div>
-
-          {/* Right Quick Links & Icons */}
-          <div className="hidden lg:flex items-center gap-5 text-sm font-medium shrink-0">
-            <Link href="/blog" className="hover:text-[#F97316] transition">
-              Blog
-            </Link>
-            <Link href="/shop?pre_order=1" className="hover:text-[#F97316] transition">
-              Pre-Order
-            </Link>
-            <Link href="/shop" className="hover:text-[#F97316] transition">
-              Offers
-            </Link>
-            <Link
-              href="/order-tracking"
-              className="bg-brand-gradient px-3.5 py-1.5 rounded-full text-xs font-bold text-white flex items-center gap-1 hover:opacity-90 transition"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Track Order
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2 md:gap-3 ml-auto sm:ml-0 shrink-0">
-            <Link
-              href="/compare"
-              className="relative p-2 rounded-full hover:bg-white/10 transition hidden sm:flex"
-              aria-label="Compare"
-            >
-              <GitCompareArrows className="w-5 h-5" />
-              {mounted && compareCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#7C3AED] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {compareCount}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/wishlist"
-              className="relative p-2 rounded-full hover:bg-white/10 transition hidden sm:flex"
-              aria-label="Wishlist"
-            >
-              <Heart className="w-5 h-5" />
-              {mounted && wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#F97316] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
+        ) : variant === "mega_search" ? (
+          /* Variation #5: Marketplace Search-First */
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 md:gap-4">
             <button
               type="button"
-              onClick={() => setCartOpen(true)}
-              className="relative p-2 rounded-full hover:bg-white/10 transition"
-              aria-label="Open Cart"
+              onClick={() => setMobileMenu(!mobileMenu)}
+              className="md:hidden p-1.5 rounded-lg hover:bg-white/10"
+              aria-label="Toggle Menu"
             >
-              <ShoppingCart className="w-5 h-5" />
-              {mounted && cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#F97316] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
+              {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-
+            {Logo}
             <Link
-              href="/account"
-              className="p-2 rounded-full hover:bg-white/10 transition"
-              aria-label="Account"
+              href="/shop"
+              style={{ backgroundColor: headerAccent }}
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white shrink-0 hover:opacity-90"
             >
-              <User className="w-5 h-5" />
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Categories
             </Link>
+            {SearchBar(true)}
+            <a
+              href={`tel:${config.store.helpline}`}
+              className="hidden xl:flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-white/10 shrink-0"
+              style={{ color: headerText }}
+            >
+              <Phone className="w-3.5 h-3.5" style={{ color: headerAccent }} />
+              {config.store.helpline}
+            </a>
+            {ActionIcons}
           </div>
-        </div>
+        ) : variant === "minimal_clean" ? (
+          /* Variation #3: Minimal Single-Row */
+          <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenu(!mobileMenu)}
+                className="lg:hidden p-1.5 rounded-lg hover:bg-white/10"
+                aria-label="Toggle Menu"
+              >
+                {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+              {Logo}
+              {NavLinksGroup}
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="hidden md:block w-60 lg:w-72">{SearchBar(false)}</div>
+              {ActionIcons}
+            </div>
+          </div>
+        ) : (
+          /* Variation #1 (Classic Split) & #4 (Announcement + Split Bar) */
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 md:gap-6">
+            <button
+              type="button"
+              onClick={() => setMobileMenu(!mobileMenu)}
+              className="md:hidden p-1.5 rounded-lg hover:bg-white/10"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+            {Logo}
+            {SearchBar(false)}
+            {NavLinksGroup}
+            <div className="ml-auto sm:ml-0">{ActionIcons}</div>
+          </div>
+        )}
 
         {/* Mobile Search Bar */}
         <div className="px-4 pb-3 sm:hidden">
@@ -243,7 +371,8 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
             />
             <button
               type="submit"
-              className="absolute right-1 w-8 h-8 rounded-full bg-[#F97316] flex items-center justify-center text-white"
+              style={{ backgroundColor: headerAccent }}
+              className="absolute right-1 w-8 h-8 rounded-full flex items-center justify-center text-white"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -251,37 +380,51 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
         </div>
       </div>
 
-      {/* White Horizontal Category Sub-Navbar */}
-      <nav className="bg-white border-b border-gray-200 hidden md:block">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
-          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar py-2.5 text-sm font-medium text-gray-800">
-            <Link href="/shop" className="hover:text-[#F97316] shrink-0 font-semibold">
-              All Products
-            </Link>
-            {config.nav_categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/shop/${cat.slug}`}
-                className="hover:text-[#F97316] transition shrink-0"
-              >
-                {cat.name}
+      {/* Category Sub-Navbar */}
+      {showCategoryBar && (
+        <nav
+          className="border-b border-gray-200 hidden md:block"
+          style={{ backgroundColor: subnavBg, color: subnavText }}
+        >
+          <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
+            <div className="flex items-center gap-6 overflow-x-auto no-scrollbar py-2.5 text-sm font-medium">
+              <Link href="/shop" className="hover:opacity-70 shrink-0 font-semibold">
+                All Products
               </Link>
-            ))}
+              {config.nav_categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/shop/${cat.slug}`}
+                  className="hover:opacity-70 transition shrink-0"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+            <a
+              href={`tel:${config.store.helpline}`}
+              className="hidden xl:flex items-center gap-1.5 text-xs font-semibold shrink-0 hover:opacity-75"
+              style={{ color: subnavText }}
+            >
+              <Phone className="w-3.5 h-3.5" style={{ color: headerAccent }} />
+              {config.store.helpline}
+            </a>
           </div>
-          <a
-            href={`tel:${config.store.helpline}`}
-            className="hidden xl:flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-[#F97316] shrink-0"
-          >
-            <Phone className="w-3.5 h-3.5 text-[#F97316]" />
-            {config.store.helpline}
-          </a>
-        </div>
-      </nav>
+        </nav>
+      )}
 
       {/* Mobile Drawer */}
       {mobileMenu && (
-        <div className="md:hidden bg-[#111111] text-white px-4 py-4 space-y-2 border-b border-white/10">
-          <Link href="/shop" onClick={() => setMobileMenu(false)} className="block py-2 border-b border-white/10 font-semibold text-[#F97316]">
+        <div
+          className="md:hidden px-4 py-4 space-y-2 border-b border-white/10"
+          style={{ backgroundColor: headerBg, color: headerText }}
+        >
+          <Link
+            href="/shop"
+            onClick={() => setMobileMenu(false)}
+            className="block py-2 border-b border-white/10 font-semibold"
+            style={{ color: headerAccent }}
+          >
             All Products
           </Link>
           {config.nav_categories.map((cat) => (
@@ -289,15 +432,22 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
               key={cat.id}
               href={`/shop/${cat.slug}`}
               onClick={() => setMobileMenu(false)}
-              className="block py-1.5 text-sm text-gray-200"
+              className="block py-1.5 text-sm opacity-90"
             >
               {cat.name}
             </Link>
           ))}
-          <div className="pt-2 flex gap-3 text-sm">
-            <Link href="/blog" onClick={() => setMobileMenu(false)} className="text-orange-400">Blog</Link>
-            <Link href="/order-tracking" onClick={() => setMobileMenu(false)} className="text-purple-400">Track Order</Link>
-            <Link href="/contact-us" onClick={() => setMobileMenu(false)} className="text-gray-300">Contact</Link>
+          <div className="pt-2 flex flex-wrap gap-3 text-sm border-t border-white/10">
+            {navLinks.map((lnk, idx) => (
+              <Link
+                key={idx}
+                href={lnk.url}
+                onClick={() => setMobileMenu(false)}
+                style={{ color: lnk.is_highlight ? headerAccent : headerText }}
+              >
+                {lnk.label}
+              </Link>
+            ))}
           </div>
         </div>
       )}
