@@ -102,9 +102,19 @@ export function StoreFooter({ config }: { config: StoreConfig }) {
         Chat on WhatsApp
       </a>
       <div className="text-xs opacity-80 space-y-1.5 leading-relaxed">
-        <p><strong style={{ color: footerHeading }}>Jamuna Future Park:</strong> Level 4, Block A</p>
-        <p><strong style={{ color: footerHeading }}>Bashundhara City:</strong> Level 6, Block C</p>
-        <p><strong style={{ color: footerHeading }}>Multiplan Center:</strong> Level 3, Shop 314</p>
+        {(store.outlets && store.outlets.length > 0
+          ? store.outlets
+          : [
+              { name: "Jamuna Future Park", details: "Level 4, Block A" },
+              { name: "Bashundhara City", details: "Level 6, Block C" },
+              { name: "Multiplan Center", details: "Level 3, Shop 314" },
+            ]
+        ).map((outlet, idx) => (
+          <p key={idx}>
+            <strong style={{ color: footerHeading }}>{outlet.name}:</strong>{" "}
+            {outlet.details}
+          </p>
+        ))}
       </div>
       <div className="flex items-center gap-2 text-xs">
         <SocialIcons socials={hf?.socials} />

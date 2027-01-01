@@ -101,12 +101,27 @@ class HeaderFooterSettingsPage extends Page implements HasForms
     public function mount(): void
     {
         $row = IntegrationSetting::where('key', 'header_footer')->first();
+        $storeRow = IntegrationSetting::where('key', 'store_info')->first();
+        $storePub = $storeRow?->public_config ?? [];
+
         $saved = array_merge(self::defaultPayload(), $row?->public_config ?? []);
         $saved['header_category_ids'] = Category::where('show_in_nav', true)
             ->orderBy('sort_order')
             ->pluck('id')
             ->map(fn ($id) => (string) $id)
             ->all();
+
+        $saved['contact_tagline'] = $storePub['tagline'] ?? 'Authentic Tech & Gadgets in Bangladesh';
+        $saved['contact_helpline'] = $storePub['helpline'] ?? '09678-001122';
+        $saved['contact_whatsapp'] = $storePub['whatsapp_number'] ?? '8801700000100';
+        $saved['contact_email'] = $storePub['email'] ?? 'support@techhaatbd.com';
+        $saved['contact_address'] = $storePub['address'] ?? 'House 12, Road 8, Dhanmondi, Dhaka-1209, Bangladesh';
+        $saved['contact_outlets'] = $storePub['outlets'] ?? [
+            ['name' => 'Jamuna Future Park', 'details' => 'Level 4, Block A'],
+            ['name' => 'Bashundhara City', 'details' => 'Level 6, Block C'],
+            ['name' => 'Multiplan Center', 'details' => 'Level 3, Shop 314'],
+        ];
+
         $this->form->fill($saved);
     }
 
@@ -222,6 +237,43 @@ class HeaderFooterSettingsPage extends Page implements HasForms
                                 ->addActionLabel('Add Bottom Link'),
                         ]),
 
+                    Forms\Components\Tabs\Tab::make('Contact Info & Outlets')
+                        ->icon('heroicon-o-phone')
+                        ->schema([
+                            Forms\Components\Section::make('Header & Footer Contact Details')
+                                ->description('Updates your Header helpline, Footer contact block, green WhatsApp button, and printed invoices instantly.')
+                                ->schema([
+                                    Forms\Components\TextInput::make('contact_helpline')
+                                        ->label('Helpline Phone Number')
+                                        ->required()
+                                        ->placeholder('09678-001122'),
+                                    Forms\Components\TextInput::make('contact_whatsapp')
+                                        ->label('WhatsApp Number (for Chat Button)')
+                                        ->placeholder('8801700000100'),
+                                    Forms\Components\TextInput::make('contact_email')
+                                        ->label('Support Email Address')
+                                        ->email()
+                                        ->placeholder('support@techhaatbd.com'),
+                                    Forms\Components\TextInput::make('contact_address')
+                                        ->label('Store / Head Office Address')
+                                        ->placeholder('House 12, Road 8, Dhanmondi, Dhaka-1209'),
+                                    Forms\Components\Textarea::make('contact_tagline')
+                                        ->label('Footer Brand Tagline')
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+                                ])->columns(2),
+
+                            Forms\Components\Repeater::make('contact_outlets')
+                                ->label('Physical Store Locations / Outlets (Shown in Footer)')
+                                ->reorderable()
+                                ->schema([
+                                    Forms\Components\TextInput::make('name')->required()->placeholder('Jamuna Future Park'),
+                                    Forms\Components\TextInput::make('details')->required()->placeholder('Level 4, Block A'),
+                                ])
+                                ->columns(2)
+                                ->addActionLabel('Add Outlet'),
+                        ]),
+
                     Forms\Components\Tabs\Tab::make('Social Media Links')
                         ->icon('heroicon-o-share')
                         ->schema([
@@ -262,6 +314,29 @@ class HeaderFooterSettingsPage extends Page implements HasForms
         if (! empty($selectedCatIds)) {
             Category::whereIn('id', $selectedCatIds)->update(['show_in_nav' => true]);
         }
+
+        // Sync contact info & outlets directly into store_info (single source of truth for header, footer & invoices)
+        $storeInfo = IntegrationSetting::firstOrCreate(
+            ['key' => 'store_info'],
+            ['group' => 'store', 'label' => 'Store General Information', 'is_enabled' => true, 'is_default' => true, 'mode' => 'live', 'sort_order' => 1]
+        );
+        $storePub = $storeInfo->public_config ?? [];
+        $storePub['tagline'] = $state['contact_tagline'] ?? ($storePub['tagline'] ?? '');
+        $storePub['helpline'] = $state['contact_helpline'] ?? ($storePub['helpline'] ?? '');
+        $storePub['whatsapp_number'] = $state['contact_whatsapp'] ?? ($storePub['whatsapp_number'] ?? '');
+        $storePub['email'] = $state['contact_email'] ?? ($storePub['email'] ?? '');
+        $storePub['address'] = $state['contact_address'] ?? ($storePub['address'] ?? '');
+        $storePub['outlets'] = array_values($state['contact_outlets'] ?? []);
+        $storeInfo->update(['public_config' => $storePub]);
+
+        unset(
+            $state['contact_tagline'],
+            $state['contact_helpline'],
+            $state['contact_whatsapp'],
+            $state['contact_email'],
+            $state['contact_address'],
+            $state['contact_outlets']
+        );
 
         IntegrationSetting::updateOrCreate(
             ['key' => 'header_footer'],

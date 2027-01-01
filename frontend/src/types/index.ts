@@ -85,6 +85,7 @@ export interface StoreConfig {
     messenger_url?: string;
     email?: string;
     address?: string;
+    outlets?: { name: string; details: string }[];
     facebook_url?: string;
     youtube_url?: string;
     instagram_url?: string;
