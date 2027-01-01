@@ -20,6 +20,10 @@ class User extends Authenticatable implements FilamentUser
         'name',
         'email',
         'phone',
+        'avatar',
+        'district_id',
+        'thana_id',
+        'address',
         'password',
         'is_blocked',
         'blocked_reason',
@@ -59,6 +63,16 @@ class User extends Authenticatable implements FilamentUser
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function district()
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function thana()
+    {
+        return $this->belongsTo(Thana::class);
     }
 
     public function blogPosts(): HasMany
