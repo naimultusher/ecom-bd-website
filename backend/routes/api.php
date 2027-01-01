@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SearchController;
+use App\Http\Controllers\Api\SitemapController;
 use App\Http\Controllers\Api\StoreConfigController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\WishlistController;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public Cached Store Config (no credentials ever exposed)
 Route::get('/store-config', StoreConfigController::class);
+
+// SEO Sitemap & Robots.txt
+Route::get('/seo/sitemap.xml', [SitemapController::class, 'sitemap']);
+Route::get('/seo/robots.txt', [SitemapController::class, 'robots']);
 
 // Homepage & Catalog
 Route::get('/home', HomeController::class);
