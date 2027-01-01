@@ -8,6 +8,7 @@ import { StoreHeader } from "@/components/layout/StoreHeader";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { CartDrawer } from "@/components/layout/CartDrawer";
+import { StickyCartButton } from "@/components/layout/StickyCartButton";
 import { FloatingAiChatbot } from "@/components/chatbot/FloatingAiChatbot";
 import { MarketingPixels } from "@/components/seo/MarketingPixels";
 
@@ -106,6 +107,7 @@ export default async function RootLayout({
           <StoreFooter config={config} />
           <MobileBottomNav />
           <CartDrawer />
+          <StickyCartButton />
           <FloatingAiChatbot config={config} />
           <MarketingPixels pixels={config.marketing?.pixels} />
         </Providers>

@@ -6,17 +6,30 @@ import { formatBDT } from "@/lib/format";
 import { useStore } from "@/store/useStore";
 
 export function CartDrawer() {
-  const { items, isCartOpen, setCartOpen, updateQty, removeItem, subtotal } = useStore();
-
-  if (!isCartOpen) return null;
+  const { items, isCartOpen, setCartOpen, updateQty, removeItem, subtotal } =
+    useStore();
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div
+      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ${
+        isCartOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
+      aria-hidden={!isCartOpen}
+    >
+      {/* Backdrop Fade */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-xs"
+        className={`absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ${
+          isCartOpen ? "opacity-100" : "opacity-0"
+        }`}
         onClick={() => setCartOpen(false)}
       />
-      <aside className="relative w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+
+      {/* Smooth Left-Slide Drawer Panel */}
+      <aside
+        className={`relative w-full max-w-md bg-white h-full flex flex-col shadow-2xl transform transition-transform duration-300 ease-out ${
+          isCartOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="bg-[#0B0B0B] text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold">
             <ShoppingBag className="w-5 h-5 text-[#F97316]" />
@@ -26,6 +39,7 @@ export function CartDrawer() {
             type="button"
             onClick={() => setCartOpen(false)}
             className="p-1.5 rounded-full hover:bg-white/10"
+            aria-label="Close Cart"
           >
             <X className="w-5 h-5" />
           </button>
@@ -108,7 +122,7 @@ export function CartDrawer() {
               <span className="text-[#111111]">{formatBDT(subtotal())}</span>
             </div>
             <p className="text-xs text-gray-500">
-              Delivery charge calculated at checkout by District & Thana.
+              Delivery charge calculated at checkout by District &amp; Thana.
             </p>
             <Link
               href="/checkout"
