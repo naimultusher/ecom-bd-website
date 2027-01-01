@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { GitCompareArrows, Heart, ShoppingCart } from "lucide-react";
 import { formatBDT } from "@/lib/format";
 import { useStore } from "@/store/useStore";
@@ -14,9 +13,15 @@ export function ProductCard({
   product: ProductCardData;
   flashPrice?: number;
 }) {
-  const router = useRouter();
-  const { addItem, setCartOpen, toggleWishlist, toggleCompare, wishlist, compare } =
-    useStore();
+  const {
+    addItem,
+    setCartOpen,
+    openQuickCheckout,
+    toggleWishlist,
+    toggleCompare,
+    wishlist,
+    compare,
+  } = useStore();
 
   const price = flashPrice ?? product.flash_price ?? product.effective_price;
   const save = Math.max(0, product.regular_price - price);
@@ -38,7 +43,7 @@ export function ProductCard({
   };
 
   const handleBuyNow = () => {
-    addItem({
+    openQuickCheckout({
       product_id: product.id,
       name: product.name,
       slug: product.slug,
@@ -48,7 +53,6 @@ export function ProductCard({
       regular_price: product.regular_price,
       quantity: 1,
     });
-    router.push("/checkout");
   };
 
   return (

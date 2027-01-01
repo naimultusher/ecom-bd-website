@@ -10,7 +10,11 @@ interface CartState {
   compare: ProductCardData[];
   recentlyViewed: ProductCardData[];
   isCartOpen: boolean;
+  quickCheckoutItem: Omit<CartItem, "key"> | null;
+  isQuickCheckoutOpen: boolean;
   setCartOpen: (open: boolean) => void;
+  openQuickCheckout: (item: Omit<CartItem, "key">) => void;
+  closeQuickCheckout: () => void;
   addItem: (item: Omit<CartItem, "key">) => void;
   removeItem: (key: string) => void;
   updateQty: (key: string, qty: number) => void;
@@ -30,7 +34,12 @@ export const useStore = create<CartState>()(
       compare: [],
       recentlyViewed: [],
       isCartOpen: false,
+      quickCheckoutItem: null,
+      isQuickCheckoutOpen: false,
       setCartOpen: (open) => set({ isCartOpen: open }),
+      openQuickCheckout: (item) =>
+        set({ quickCheckoutItem: item, isQuickCheckoutOpen: true, isCartOpen: false }),
+      closeQuickCheckout: () => set({ isQuickCheckoutOpen: false }),
       addItem: (newItem) => {
         const key = `${newItem.product_id}_${newItem.variant_id ?? "base"}`;
         set((state) => {

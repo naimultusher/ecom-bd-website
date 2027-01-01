@@ -33,7 +33,7 @@ export function ProductDetailClient({
   breadcrumbs: { name: string; url: string }[];
 }) {
   const router = useRouter();
-  const { addItem, setCartOpen, toggleCompare, pushRecentlyViewed, recentlyViewed } = useStore();
+  const { addItem, setCartOpen, openQuickCheckout, toggleCompare, pushRecentlyViewed, recentlyViewed } = useStore();
 
   const images: { path: string; alt_text?: string }[] =
     product.images?.length > 0
@@ -299,8 +299,7 @@ export function ProductDetailClient({
               type="button"
               disabled={!inStock}
               onClick={() => {
-                addItem(buildCartItem());
-                router.push("/checkout");
+                openQuickCheckout(buildCartItem());
               }}
               className="bg-[#F97316] hover:bg-[#EA580C] disabled:bg-gray-300 text-white font-bold py-3.5 rounded-xl text-sm transition"
             >
