@@ -23,12 +23,6 @@ const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "TechHaat BD — Authentic Smartphones, Laptops & Gadgets in Bangladesh",
-  description:
-    "Shop genuine smartphones, laptops, earbuds, smartwatches, and accessories in Bangladesh with official warranty, COD, Partial COD, EMI, and fast nationwide delivery.",
-};
-
 const fallbackConfig: StoreConfig = {
   store: {
     store_name: "TechHaat BD",
@@ -53,22 +47,58 @@ const fallbackConfig: StoreConfig = {
   footer_links: { about_us: [], policy: [] },
 };
 
+export async function generateMetadata(): Promise<Metadata> {
+  const config =
+    (await serverFetch<StoreConfig>("/store-config", 15)) ?? fallbackConfig;
+  const siteName = config.theme?.site_name || config.store?.store_name || "TechHaat BD";
+  const favicon = config.theme?.favicon;
+
+  return {
+    title: `${siteName} — Authentic Tech & Gadgets in Bangladesh`,
+    description:
+      config.store?.tagline ||
+      "Shop genuine smartphones, laptops, earbuds, smartwatches, and accessories in Bangladesh with official warranty, COD, Partial COD, EMI, and fast nationwide delivery.",
+    icons: favicon
+      ? {
+          icon: favicon,
+          shortcut: favicon,
+          apple: favicon,
+        }
+      : undefined,
+  };
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const config =
-    (await serverFetch<StoreConfig>("/store-config", 60)) ?? fallbackConfig;
+    (await serverFetch<StoreConfig>("/store-config", 15)) ?? fallbackConfig;
+  const t = config.theme;
+
+  const cssVars = {
+    "--brand-black": t?.header_bg || "#0B0B0B",
+    "--brand-charcoal": t?.header_bg || "#111111",
+    "--brand-orange": t?.primary_color || "#F97316",
+    "--brand-orange-hover": t?.primary_hover || "#EA580C",
+    "--brand-purple": t?.accent_secondary || "#7C3AED",
+    "--brand-canvas": t?.body_bg || "#FFFFFF",
+    "--brand-soft-bg": t?.surface_bg || "#F8F9FA",
+    "--badge-green-bg": t?.badge_success_bg || "#DCFCE7",
+    "--badge-green-text": t?.badge_success_text || "#16A34A",
+  } as React.CSSProperties;
 
   return (
     <html
       lang="en"
+      style={cssVars}
       className={`${plusJakarta.variable} ${hindSiliguri.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="font-sans antialiased bg-white text-gray-900 min-h-screen flex flex-col"
+        className="font-sans antialiased min-h-screen flex flex-col text-gray-900"
+        style={{ backgroundColor: "var(--brand-canvas)" }}
       >
         <Providers>
           <StoreHeader config={config} />

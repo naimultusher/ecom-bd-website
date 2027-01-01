@@ -108,6 +108,20 @@ export interface StoreConfig {
     meta_pixel_id: string | null;
     pixels?: Record<string, Record<string, string>>;
   };
+  theme?: {
+    site_name?: string;
+    logo_light?: string | null;
+    logo_dark?: string | null;
+    favicon?: string | null;
+    header_bg?: string;
+    primary_color?: string;
+    primary_hover?: string;
+    accent_secondary?: string;
+    body_bg?: string;
+    surface_bg?: string;
+    badge_success_bg?: string;
+    badge_success_text?: string;
+  };
   nav_categories: Category[];
   footer_links: {
     about_us: { id: number; title: string; slug: string; template: string }[];

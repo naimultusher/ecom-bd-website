@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\IntegrationSetting;
+use App\Support\MediaUrl;
 use Illuminate\Support\Facades\Cache;
 
 class IntegrationConfigService
@@ -37,6 +38,28 @@ class IntegrationConfigService
     {
         return Cache::remember(self::PUBLIC_CACHE_KEY, now()->addMinutes(30), function () {
             $store = IntegrationSetting::where('key', 'store_info')->first();
+            $themeRow = IntegrationSetting::where('key', 'store_theme')->first();
+            $themeRaw = array_merge([
+                'site_name' => $store?->public_config['store_name'] ?? 'TechHaat BD',
+                'logo_light' => null,
+                'logo_dark' => null,
+                'favicon' => null,
+                'header_bg' => '#0B0B0B',
+                'primary_color' => '#F97316',
+                'primary_hover' => '#EA580C',
+                'accent_secondary' => '#7C3AED',
+                'body_bg' => '#FFFFFF',
+                'surface_bg' => '#F8F9FA',
+                'badge_success_bg' => '#DCFCE7',
+                'badge_success_text' => '#16A34A',
+            ], $themeRow?->public_config ?? []);
+
+            $theme = [
+                ...$themeRaw,
+                'logo_light' => MediaUrl::resolve($themeRaw['logo_light'] ?? null),
+                'logo_dark' => MediaUrl::resolve($themeRaw['logo_dark'] ?? null),
+                'favicon' => MediaUrl::resolve($themeRaw['favicon'] ?? null),
+            ];
 
             $paymentMethods = IntegrationSetting::where('group', 'payment')
                 ->where('is_enabled', true)
@@ -79,6 +102,7 @@ class IntegrationConfigService
                     'currency_symbol' => '৳',
                     'helpline' => '09678-001122',
                 ],
+                'theme' => $theme,
                 'delivery_defaults' => $store?->settings ?? [
                     'default_inside_dhaka_charge' => 70,
                     'default_sub_dhaka_charge' => 100,

@@ -13,8 +13,17 @@ export function StoreFooter({ config }: { config: StoreConfig }) {
           {/* Brand & Contact */}
           <div className="space-y-4">
             <Link href="/" className="text-2xl font-extrabold tracking-tight inline-block">
-              <span className="text-white">TechHaat</span>
-              <span className="text-[#F97316]"> BD</span>
+              {config.theme?.logo_light ? (
+                <img
+                  src={config.theme.logo_light}
+                  alt={config.theme.site_name || store.store_name || "Store"}
+                  className="h-9 w-auto max-w-[200px] object-contain"
+                />
+              ) : (
+                <span className="text-white">
+                  {config.theme?.site_name || store.store_name || "TechHaat BD"}
+                </span>
+              )}
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
               {store.tagline || "Authentic smartphones, laptops, gadgets & accessories with official warranty across all 64 districts of Bangladesh."}

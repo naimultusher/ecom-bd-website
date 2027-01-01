@@ -97,11 +97,20 @@ export function StoreHeader({ config }: { config: StoreConfig }) {
           </button>
 
           {/* Brand Logo */}
-          <Link href="/" className="shrink-0 flex items-center gap-1.5">
-            <span className="text-xl md:text-2xl font-extrabold tracking-tight">
-              <span className="text-white">TechHaat</span>
-              <span className="text-[#F97316]"> BD</span>
-            </span>
+          <Link href="/" className="shrink-0 flex items-center gap-2">
+            {config.theme?.logo_light ? (
+              <img
+                src={config.theme.logo_light}
+                alt={config.theme.site_name || config.store.store_name || "Store"}
+                className="h-8 md:h-10 w-auto max-w-[180px] object-contain"
+              />
+            ) : (
+              <span className="text-xl md:text-2xl font-extrabold tracking-tight">
+                <span className="text-white">
+                  {config.theme?.site_name || config.store.store_name || "TechHaat BD"}
+                </span>
+              </span>
+            )}
           </Link>
 
           {/* Center Pill Search Bar */}

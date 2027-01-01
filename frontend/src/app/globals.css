@@ -34,16 +34,31 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Signature Orange-to-Purple Gradient */
+/* Dynamic Admin-Controlled Theme Overrides (no rebuild needed!) */
+.bg-\[\#0B0B0B\] { background-color: var(--brand-black) !important; }
+.bg-\[\#111111\] { background-color: var(--brand-charcoal) !important; }
+.bg-\[\#F97316\] { background-color: var(--brand-orange) !important; }
+.hover\:bg-\[\#F97316\]:hover { background-color: var(--brand-orange) !important; }
+.hover\:bg-\[\#EA580C\]:hover { background-color: var(--brand-orange-hover) !important; }
+.text-\[\#F97316\] { color: var(--brand-orange) !important; }
+.hover\:text-\[\#F97316\]:hover { color: var(--brand-orange) !important; }
+.border-\[\#F97316\] { border-color: var(--brand-orange) !important; }
+.hover\:border-\[\#F97316\]:hover { border-color: var(--brand-orange) !important; }
+.bg-\[\#F8F9FA\] { background-color: var(--brand-soft-bg) !important; }
+.bg-\[\#DCFCE7\] { background-color: var(--badge-green-bg) !important; }
+.text-\[\#16A34A\] { color: var(--badge-green-text) !important; }
+.accent-\[\#F97316\] { accent-color: var(--brand-orange) !important; }
+
+/* Signature Brand Gradient */
 .text-brand-gradient {
-  background: linear-gradient(90deg, #F97316, #7C3AED);
+  background: linear-gradient(90deg, var(--brand-orange), var(--brand-purple));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-brand-gradient {
-  background: linear-gradient(90deg, #F97316, #7C3AED);
+  background: linear-gradient(90deg, var(--brand-orange), var(--brand-purple));
 }
 
 /* Clean horizontal scrollbars for carousels */
