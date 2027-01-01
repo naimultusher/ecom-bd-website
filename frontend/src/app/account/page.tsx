@@ -37,6 +37,8 @@ export default function AccountPage() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<any>(null);
   const [orders, setOrders] = useState<any[]>([]);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<"orders" | "profile" | "password">("orders");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
 
@@ -85,6 +87,11 @@ export default function AccountPage() {
 
   const hydrateUser = (u: any) => {
     setUser(u);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("th_user", JSON.stringify(u));
+      } catch {}
+    }
     setProfileForm({
       name: u.name || "",
       email: u.email || "",
@@ -103,9 +110,19 @@ export default function AccountPage() {
         hydrateUser(r.data.user);
         setOrders(r.data.orders ?? []);
       })
-      .catch(() => {
-        localStorage.removeItem("th_token");
-        setToken(null);
+      .catch((err) => {
+        // Only clear session when the server explicitly rejects the token (401)
+        const status = err?.response?.status;
+        if (status === 401) {
+          localStorage.removeItem("th_token");
+          localStorage.removeItem("th_user");
+          setToken(null);
+          setUser(null);
+          setOrders([]);
+        }
+      })
+      .finally(() => {
+        setAuthChecking(false);
       });
   };
 
@@ -128,9 +145,18 @@ export default function AccountPage() {
       .catch(() => {});
 
     const saved = localStorage.getItem("th_token");
+    const savedUserRaw = localStorage.getItem("th_user");
     if (saved) {
       setToken(saved);
+      if (savedUserRaw) {
+        try {
+          hydrateUser(JSON.parse(savedUserRaw));
+          setAuthChecking(false);
+        } catch {}
+      }
       loadMe(saved);
+    } else {
+      setAuthChecking(false);
     }
   }, []);
 
@@ -147,10 +173,13 @@ export default function AccountPage() {
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (authSubmitting) return;
     setAuthError(null);
+    setAuthSubmitting(true);
     try {
       if (mode === "register" && otpConfig.enabled && otpConfig.require_on_signup && !otpToken) {
         setAuthError("Please verify your mobile number with the 4-digit OTP before signing up.");
+        setAuthSubmitting(false);
         return;
       }
       const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
@@ -168,6 +197,8 @@ export default function AccountPage() {
           (Object.values(err?.response?.data?.errors || {})[0] as string[])?.[0] ||
           "Authentication failed."
       );
+    } finally {
+      setAuthSubmitting(false);
     }
   };
 
@@ -239,11 +270,25 @@ export default function AccountPage() {
   };
 
   const logout = () => {
+    if (token) {
+      api.post("/auth/logout", {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    }
     localStorage.removeItem("th_token");
+    localStorage.removeItem("th_user");
     setToken(null);
     setUser(null);
     setOrders([]);
   };
+
+  // Show loading state while checking persisted session (prevents Sign In flash)
+  if (authChecking || (token && !user)) {
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-16 flex items-center justify-center gap-2 text-sm font-semibold text-gray-500">
+        <Loader2 className="w-5 h-5 animate-spin text-[#F97316]" />
+        Loading your account...
+      </div>
+    );
+  }
 
   // ================= Logged-In Customer Dashboard =================
   if (token && user) {
@@ -708,8 +753,10 @@ export default function AccountPage() {
           {authError && <p className="text-xs text-rose-600 font-semibold">{authError}</p>}
           <button
             type="submit"
-            className="w-full bg-[#F97316] hover:bg-[#EA580C] text-white font-bold py-3 rounded-xl text-sm"
+            disabled={authSubmitting}
+            className="w-full bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-60 text-white font-bold py-3 rounded-xl text-sm inline-flex items-center justify-center gap-2"
           >
+            {authSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
             {mode === "login" ? "Sign In" : "Register"}
           </button>
         </form>
