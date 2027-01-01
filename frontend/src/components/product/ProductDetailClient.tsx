@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   ChevronRight,
+  CreditCard,
   GitCompareArrows,
   MessageCircle,
   Minus,
@@ -21,6 +22,7 @@ import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
 import { useStore } from "@/store/useStore";
 import { ProductCard } from "@/components/product/ProductCard";
+import { EmiModal, calcEmi, type EmiBankItem } from "@/components/product/EmiModal";
 import type { ProductCardData, ProductVariant } from "@/types";
 
 export function ProductDetailClient({
@@ -57,6 +59,24 @@ export function ProductDetailClient({
   const [revForm, setRevForm] = useState({ customer_name: "", customer_phone: "", rating: 5, title: "", comment: "" });
   const [revPhotos, setRevPhotos] = useState<FileList | null>(null);
   const [revStatus, setRevStatus] = useState<string | null>(null);
+
+  // EMI state
+  const [emiOpen, setEmiOpen] = useState(false);
+  const [emiBanks, setEmiBanks] = useState<EmiBankItem[]>([]);
+  const [emiNotice, setEmiNotice] = useState("EMI-তে পণ্য নিতে সরাসরি আমাদের শপে এসে যোগাযোগ করুন।");
+  const [emiHelpline, setEmiHelpline] = useState("09678-001122");
+
+  useEffect(() => {
+    if (!product.is_emi_available) return;
+    api
+      .get("/emi-banks")
+      .then((r) => {
+        setEmiBanks(r.data.banks ?? []);
+        if (r.data.notice_bn) setEmiNotice(r.data.notice_bn);
+        if (r.data.helpline) setEmiHelpline(r.data.helpline);
+      })
+      .catch(() => {});
+  }, [product.is_emi_available]);
 
   useEffect(() => {
     pushRecentlyViewed({
@@ -318,6 +338,38 @@ export function ProductDetailClient({
               Add To Cart
             </button>
           </div>
+
+          {/* Conditional "Buy on EMI" Card (directly below Shop Now & Add To Cart) */}
+          {product.is_emi_available && (
+            <button
+              type="button"
+              onClick={() => setEmiOpen(true)}
+              className="w-full rounded-xl border border-orange-200 bg-[#FFF7ED] hover:border-[#F97316] px-4 py-3 flex items-center justify-between gap-3 text-left transition group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-white border border-orange-200 text-[#F97316] flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold text-[#111111] leading-tight">
+                    Buy on EMI
+                  </p>
+                  <p className="text-[11px] text-gray-600 mt-0.5">
+                    {(() => {
+                      const monthlyCandidates = emiBanks.flatMap((b) =>
+                        b.plans.map((p) => calcEmi(price, p.interest_rate, p.months).monthlyEmi)
+                      );
+                      const lowest = monthlyCandidates.length > 0 ? Math.min(...monthlyCandidates) : null;
+                      return lowest
+                        ? `Starts from ${formatBDT(lowest)}/month — View Plans`
+                        : "View Bank EMI Plans & Installments";
+                    })()}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#F97316] group-hover:translate-x-0.5 transition shrink-0" />
+            </button>
+          )}
 
           {/* Helpline & WhatsApp quick buttons */}
           <div className="grid grid-cols-2 gap-3">
@@ -593,6 +645,19 @@ export function ProductDetailClient({
           </button>
           <img src={activeImage} alt={product.name} className="max-h-[90vh] max-w-[90vw] object-contain" />
         </div>
+      )}
+
+      {/* Interactive Bank EMI Popup Modal */}
+      {product.is_emi_available && (
+        <EmiModal
+          open={emiOpen}
+          onClose={() => setEmiOpen(false)}
+          price={price}
+          productName={selectedVariant ? `${product.name} (${selectedVariant.title})` : product.name}
+          banks={emiBanks}
+          noticeBn={emiNotice}
+          helpline={emiHelpline}
+        />
       )}
 
       {/* Q&A Modal */}

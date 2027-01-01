@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             IntegrationSettingsSeeder::class,
             SmsTemplateSeeder::class,
             DemoCatalogAndBlogSeeder::class,
+            EmiBankSeeder::class,
         ]);
     }
 }

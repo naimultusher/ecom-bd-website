@@ -187,6 +187,7 @@ class ProductController extends Controller
                 'stock_quantity' => $product->stock_quantity,
                 'in_stock' => $product->in_stock,
                 'has_variants' => $product->has_variants,
+                'is_emi_available' => (bool) $product->is_emi_available,
                 'thumbnail' => MediaUrl::resolve($product->thumbnail),
                 'rating_avg' => (float) $product->rating_avg,
                 'review_count' => $product->review_count,

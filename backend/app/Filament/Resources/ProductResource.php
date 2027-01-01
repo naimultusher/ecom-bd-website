@@ -144,6 +144,9 @@ class ProductResource extends Resource
                     Forms\Components\Toggle::make('is_exclusive'),
                     Forms\Components\Toggle::make('is_trending'),
                     Forms\Components\Toggle::make('is_pre_order'),
+                    Forms\Components\Toggle::make('is_emi_available')
+                        ->label('EMI Available')
+                        ->helperText('Shows the "Buy on EMI" button & Bank EMI calculator modal on this product page.'),
                     Forms\Components\Toggle::make('has_variants')
                         ->label('Has Variations')
                         ->helperText('Automatically turned ON when you add variations in the next tab.'),
@@ -253,10 +256,12 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('regular_price')->formatStateUsing(fn ($state) => '৳' . number_format((float) $state)),
                 Tables\Columns\TextColumn::make('sale_price')->formatStateUsing(fn ($state) => $state ? '৳' . number_format((float) $state) : '—'),
                 Tables\Columns\TextColumn::make('stock_quantity')->badge()->color(fn (int $state) => $state <= 5 ? 'danger' : 'success')->sortable(),
+                Tables\Columns\ToggleColumn::make('is_emi_available')->label('EMI'),
                 Tables\Columns\ToggleColumn::make('is_active'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category_id')->relationship('category', 'name'),
+                Tables\Filters\TernaryFilter::make('is_emi_available')->label('EMI Available'),
                 Tables\Filters\TernaryFilter::make('has_variants'),
                 Tables\Filters\TernaryFilter::make('is_featured'),
             ])

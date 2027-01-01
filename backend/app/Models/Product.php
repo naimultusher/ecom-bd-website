@@ -37,6 +37,7 @@ class Product extends Model
         'is_exclusive',
         'is_trending',
         'is_pre_order',
+        'is_emi_available',
         'is_active',
         'view_count',
         'sold_count',
@@ -57,6 +58,7 @@ class Product extends Model
             'is_exclusive' => 'boolean',
             'is_trending' => 'boolean',
             'is_pre_order' => 'boolean',
+            'is_emi_available' => 'boolean',
             'is_active' => 'boolean',
             'rating_avg' => 'decimal:2',
         ];
