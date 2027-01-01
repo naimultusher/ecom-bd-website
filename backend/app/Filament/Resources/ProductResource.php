@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\SeoSitemapService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -18,6 +19,13 @@ class ProductResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-cube';
     protected static ?string $navigationGroup = 'Catalog & Inventory';
     protected static ?int $navigationSort = 1;
+
+    public static function storefrontUrl(Product $record): string
+    {
+        $siteUrl = rtrim((string) (app(SeoSitemapService::class)->getConfig()['site_url'] ?? env('FRONTEND_URL', 'http://localhost:3000')), '/');
+
+        return "{$siteUrl}/product/{$record->slug}";
+    }
 
     public static function canViewAny(): bool
     {
@@ -265,7 +273,15 @@ class ProductResource extends Resource
                 Tables\Filters\TernaryFilter::make('has_variants'),
                 Tables\Filters\TernaryFilter::make('is_featured'),
             ])
-            ->actions([Tables\Actions\EditAction::make()]);
+            ->actions([
+                Tables\Actions\Action::make('view_product')
+                    ->label('View Product')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->color('info')
+                    ->url(fn (Product $record): string => static::storefrontUrl($record))
+                    ->openUrlInNewTab(),
+                Tables\Actions\EditAction::make(),
+            ]);
     }
 
     public static function getPages(): array
