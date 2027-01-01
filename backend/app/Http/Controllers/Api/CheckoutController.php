@@ -212,6 +212,13 @@ class CheckoutController extends Controller
                         'status' => 'converted',
                         'converted_order_id' => $order->id,
                     ]);
+
+                \App\Models\Wishlist::where('session_id', $data['session_id'])
+                    ->whereNull('customer_phone')
+                    ->update([
+                        'customer_name' => $data['customer_name'],
+                        'customer_phone' => $phone,
+                    ]);
             }
 
             return $order->load('items');

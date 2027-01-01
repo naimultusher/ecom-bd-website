@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { api } from "@/lib/api";
+import { getSessionId } from "@/lib/format";
 import type { CartItem, ProductCardData } from "@/types";
 
 interface CartState {
@@ -67,6 +69,20 @@ export const useStore = create<CartState>()(
       toggleWishlist: (product) =>
         set((state) => {
           const exists = state.wishlist.some((p) => p.id === product.id);
+          if (typeof window !== "undefined") {
+            const token = localStorage.getItem("th_token");
+            api
+              .post(
+                "/wishlist/toggle",
+                {
+                  session_id: getSessionId(),
+                  product_id: product.id,
+                  action: exists ? "remove" : "add",
+                },
+                token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+              )
+              .catch(() => {});
+          }
           return {
             wishlist: exists
               ? state.wishlist.filter((p) => p.id !== product.id)

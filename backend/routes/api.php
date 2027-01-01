@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\StoreConfigController;
 use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 // Public Cached Store Config (no credentials ever exposed)
@@ -51,6 +52,10 @@ Route::post('/orders/track', [OrderTrackingController::class, 'track'])->middlew
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
 Route::get('/pages/{slug}', [PageController::class, 'show']);
+
+// Wishlist Lead Tracking (syncs logged-in & guest wishlist items to Admin)
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:60,1');
+Route::post('/wishlist/contact', [WishlistController::class, 'updateContact'])->middleware('throttle:20,1');
 
 // Customer Inquiries (Contact Us / Complaint / Corporate)
 Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:10,1');
