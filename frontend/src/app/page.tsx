@@ -5,24 +5,9 @@ import {
   RefreshCw,
   ShieldCheck,
   Truck,
-  Smartphone,
-  Laptop,
-  Tablet,
-  Watch,
-  Headphones,
-  Speaker,
-  Monitor,
-  Keyboard,
-  Gamepad2,
-  BatteryCharging,
-  Plug,
-  Wifi,
-  Camera,
-  AirVent,
-  Cpu,
-  Cable,
 } from "lucide-react";
 import { serverFetch } from "@/lib/api";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { HeroBento } from "@/components/home/HeroBento";
 import { FlashSaleSection } from "@/components/home/FlashSaleSection";
 import { TabbedProductCarousel } from "@/components/home/TabbedProductCarousel";
@@ -50,11 +35,6 @@ interface HomePayload {
     featured: ProductCardData[];
   };
 }
-
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Smartphone, Laptop, Tablet, Watch, Headphones, Speaker, Monitor, Keyboard,
-  Gamepad2, BatteryCharging, Plug, Wifi, Camera, AirVent, Cpu, Cable,
-};
 
 export default async function HomePage() {
   const data = await serverFetch<HomePayload>("/home", 60);
@@ -110,15 +90,24 @@ export default async function HomePage() {
         </div>
         <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-3">
           {(data?.featured_categories ?? []).slice(0, 16).map((cat) => {
-            const Icon = (cat.icon && iconMap[cat.icon]) || Smartphone;
+            const hasRealThumbnail =
+              Boolean(cat.image) && !String(cat.image).includes("placehold.co");
             return (
               <Link
                 key={cat.id}
                 href={`/shop/${cat.slug}`}
                 className="group bg-white border border-gray-200 hover:border-[#F97316] rounded-2xl p-3 flex flex-col items-center text-center gap-2 transition"
               >
-                <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] group-hover:bg-orange-50 text-[#111111] group-hover:text-[#F97316] flex items-center justify-center transition">
-                  <Icon className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] group-hover:bg-orange-50 text-[#111111] group-hover:text-[#F97316] flex items-center justify-center transition overflow-hidden">
+                  {hasRealThumbnail ? (
+                    <img
+                      src={cat.image!}
+                      alt={cat.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <CategoryIcon name={cat.icon} className="w-5 h-5" />
+                  )}
                 </div>
                 <span className="text-[11px] font-semibold text-gray-800 line-clamp-1">
                   {cat.name}

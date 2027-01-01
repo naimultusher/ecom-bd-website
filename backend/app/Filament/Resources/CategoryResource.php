@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CategoryResource\Pages;
 use App\Models\Category;
+use App\Support\IconLibrary;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -44,33 +45,21 @@ class CategoryResource extends Resource
                         ->preload()
                         ->placeholder('None (Top-level Category)'),
                     Forms\Components\Select::make('icon')
-                        ->label('Storefront Icon')
-                        ->options([
-                            'Smartphone' => 'Smartphone',
-                            'Laptop' => 'Laptop',
-                            'Tablet' => 'Tablet',
-                            'Watch' => 'Watch',
-                            'Headphones' => 'Headphones',
-                            'Speaker' => 'Speaker',
-                            'Monitor' => 'Monitor',
-                            'Keyboard' => 'Keyboard',
-                            'Gamepad2' => 'Gamepad2',
-                            'BatteryCharging' => 'BatteryCharging',
-                            'Plug' => 'Plug',
-                            'Wifi' => 'Wifi',
-                            'Camera' => 'Camera',
-                            'AirVent' => 'AirVent',
-                            'Cpu' => 'Cpu',
-                            'Cable' => 'Cable',
-                        ])
-                        ->searchable(),
+                        ->label('Font Icon (Search 1,500+ Free Lucide Icons)')
+                        ->searchable()
+                        ->allowHtml()
+                        ->options(fn () => IconLibrary::popularOptions())
+                        ->getSearchResultsUsing(fn (string $search) => IconLibrary::search($search, 40))
+                        ->getOptionLabelUsing(fn ($value) => $value ? IconLibrary::renderOptionHtml((string) $value) : null)
+                        ->placeholder('Search e.g. laptop, shirt, phone, watch, camera...')
+                        ->helperText('Free MIT Lucide icon set — search by keyword to preview & pick. Used on storefront when no custom thumbnail is uploaded.'),
                     Forms\Components\FileUpload::make('image')
-                        ->label('Category Image / Icon Photo')
+                        ->label('Category Thumbnail Image (Optional)')
                         ->image()
                         ->directory('categories')
                         ->disk('public')
                         ->imageEditor()
-                        ->helperText('Recommended: 400×400px square image'),
+                        ->helperText('Recommended: 400×400px square image. Overrides the font icon on homepage tiles when uploaded.'),
                     Forms\Components\FileUpload::make('banner_image')
                         ->label('Category Archive Banner')
                         ->image()
@@ -125,9 +114,13 @@ class CategoryResource extends Resource
             ->reorderable('sort_order')
             ->columns([
                 Tables\Columns\ImageColumn::make('image')
-                    ->label('Img')
+                    ->label('Thumbnail')
                     ->square()
                     ->disk('public'),
+                Tables\Columns\TextColumn::make('icon')
+                    ->label('Icon')
+                    ->html()
+                    ->formatStateUsing(fn ($state) => $state ? IconLibrary::renderOptionHtml((string) $state) : '—'),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('bold'),
                 Tables\Columns\TextColumn::make('parent.name')->label('Parent')->placeholder('—'),
                 Tables\Columns\TextColumn::make('products_count')->counts('products')->label('Products')->badge(),
