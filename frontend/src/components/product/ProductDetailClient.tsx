@@ -189,9 +189,15 @@ export function ProductDetailClient({
           </div>
           <div className="rounded-2xl bg-[#0B0B0B] text-white px-5 py-3 flex items-center justify-between text-xs">
             <span className="font-semibold">🔥 Need Help Choosing? Ask our AI Assistant!</span>
-            <Link href="/emi-and-payment-policy" className="text-[#F97316] font-bold hover:underline">
-              0% EMI Info
-            </Link>
+            {product.is_emi_available && (
+              <button
+                type="button"
+                onClick={() => setEmiOpen(true)}
+                className="text-[#F97316] font-bold hover:underline"
+              >
+                0% EMI Info
+              </button>
+            )}
           </div>
         </div>
 
@@ -339,7 +345,27 @@ export function ProductDetailClient({
             </button>
           </div>
 
-          {/* Conditional "Buy on EMI" Card (directly below Shop Now & Add To Cart) */}
+          {/* Helpline & WhatsApp quick buttons */}
+          <div className="grid grid-cols-2 gap-3">
+            <a
+              href="tel:09678001122"
+              className="flex items-center justify-center gap-2 bg-[#FFF7ED] text-[#EA580C] border border-orange-200 font-bold py-2.5 rounded-xl text-xs hover:bg-orange-100 transition"
+            >
+              <Phone className="w-4 h-4" />
+              Call Helpline
+            </a>
+            <a
+              href={`https://wa.me/8801700000100?text=${encodeURIComponent(`Hi, I want to know more about ${product.name}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-2 bg-[#F0FDF4] text-[#16A34A] border border-green-200 font-bold py-2.5 rounded-xl text-xs hover:bg-green-100 transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp / Chat
+            </a>
+          </div>
+
+          {/* Conditional "Buy on EMI" Card (directly before Delivery & Warranty info) */}
           {product.is_emi_available && (
             <button
               type="button"
@@ -370,26 +396,6 @@ export function ProductDetailClient({
               <ChevronRight className="w-4 h-4 text-[#F97316] group-hover:translate-x-0.5 transition shrink-0" />
             </button>
           )}
-
-          {/* Helpline & WhatsApp quick buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            <a
-              href="tel:09678001122"
-              className="flex items-center justify-center gap-2 bg-[#FFF7ED] text-[#EA580C] border border-orange-200 font-bold py-2.5 rounded-xl text-xs hover:bg-orange-100 transition"
-            >
-              <Phone className="w-4 h-4" />
-              Call Helpline
-            </a>
-            <a
-              href={`https://wa.me/8801700000100?text=${encodeURIComponent(`Hi, I want to know more about ${product.name}`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-center gap-2 bg-[#F0FDF4] text-[#16A34A] border border-green-200 font-bold py-2.5 rounded-xl text-xs hover:bg-green-100 transition"
-            >
-              <MessageCircle className="w-4 h-4" />
-              WhatsApp / Chat
-            </a>
-          </div>
 
           <div className="rounded-2xl bg-[#F8F9FA] border border-gray-200 p-4 space-y-2 text-xs text-gray-600">
             <p className="flex items-center gap-2">
