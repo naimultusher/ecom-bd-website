@@ -281,6 +281,19 @@ class ProductResource extends Resource
                     ->url(fn (Product $record): string => static::storefrontUrl($record))
                     ->openUrlInNewTab(),
                 Tables\Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('export_selected_csv')
+                        ->label('Export Selected CSV')
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->color('info')
+                        ->action(fn ($records) => app(\App\Services\ProductCsvService::class)->streamExport(
+                            'selected',
+                            $records->pluck('id')->all()
+                        )),
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
             ]);
     }
 
